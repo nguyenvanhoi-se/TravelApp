@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "289869195134",
+    "project_id": "cuoiky-f8b5d",
+    "storage_bucket": "cuoiky-f8b5d.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:289869195134:android:e1cae83ea630b5274af52f",
+        "android_client_info": {
+          "package_name": "com.example.traveltour"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBp_pHhgl8k4lPQPVo-DypAqLlg7DA3F3k"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

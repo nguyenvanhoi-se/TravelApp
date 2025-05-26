@@ -1,0 +1,117 @@
+<resources>
+    <!-- App Info -->
+    <string name="app_name">TravelTour</string>
+    <string name="your_cloud_name">YOUR_CLOUD_NAME</string>
+    <string name="your_api_key">YOUR_API_KEY</string>
+    <string name="your_api_secret">YOUR_API_SECRET</string>
+
+    <!-- Logo & Welcome -->
+    <string name="app_logo">Travel Tour Logo</string>
+    <string name="welcome_message">Welcome to Travel Tour!</string>
+
+    <!-- Login / Register -->
+    <string name="name">Name</string>
+    <string name="phone">Phone</string>
+    <string name="email">Email</string>
+    <string name="password">Password</string>
+    <string name="confirm_password">Confirm Password</string>
+    <string name="login">Login</string>
+    <string name="register">Register</string>
+    <string name="forgot_password">Forgot Password?</string>
+    <string name="no_account">Don\'t have an account?</string>
+    <string name="or">Or</string>
+    <string name="have_account">Already have an account?</string>
+    <string name="toggle_password_visibility">Toggle Password Visibility</string>
+
+    <!-- Validation Errors -->
+    <string name="error_empty_fields">Please fill in all fields!</string>
+    <string name="error_invalid_name">Name must be at least 2 characters!</string>
+    <string name="error_invalid_phone">Invalid phone number (10-11 digits required)!</string>
+    <string name="error_invalid_email">Invalid email format!</string>
+    <string name="error_invalid_password">Password must be at least 6 characters!</string>
+    <string name="error_password_mismatch">Passwords do not match!</string>
+    <string name="error_timeout">Operation timed out. Please check your network connection.</string>
+    <string name="error_verification_failed">Failed to send verification email!</string>
+    <string name="error_user_data">User data not found!</string>
+
+    <!-- Tour Management -->
+    <string name="tour_manager_title">Tour Management</string>
+    <string name="add_tour">Add Tour</string>
+    <string name="edit_tour">Edit Tour</string>
+    <string name="no_tours_found">No tours found</string>
+    <string name="error_load_tours">Failed to load tour list: %1$s</string>
+    <string name="error_add_tour">Failed to add tour: %1$s</string>
+    <string name="error_update_tour">Failed to update tour: %1$s</string>
+    <string name="error_delete_tour">Failed to delete tour: %1$s</string>
+
+    <!-- Booking Management -->
+    <string name="booking_manager_title">Booking Management</string>
+    <string name="no_bookings_found">No bookings found</string>
+    <string name="error_load_bookings">Failed to load bookings</string>
+    <string name="error_update_booking_status">Failed to update status</string>
+    <string name="error_load_users">Failed to load users</string>
+
+    <!-- Banner Management -->
+    <string name="banner_manager_title">Banner Management</string>
+    <string name="add_banner">Add Banner</string>
+    <string name="edit_banner">Edit Banner</string>
+    <string name="no_banners_found">No banners found</string>
+    <string name="error_load_banners">Failed to load banner list</string>
+    <string name="error_add_banner">Failed to add banner</string>
+    <string name="error_update_banner">Failed to update banner</string>
+    <string name="error_delete_banner">Failed to delete banner</string>
+    <string name="error_title_too_long">Title must not exceed 50 characters</string>
+
+    <!-- Topic Management -->
+    <string name="topic_manager_title">Topic Management</string>
+    <string name="add_topic">Add Topic</string>
+    <string name="edit_topic">Edit Topic</string>
+    <string name="no_topics_found">No topics found</string>
+    <string name="error_load_topics">Failed to load topics</string>
+    <string name="error_add_topic">Failed to add topic</string>
+    <string name="error_update_topic">Failed to update topic</string>
+    <string name="error_delete_topic">Failed to delete topic</string>
+    <string name="error_topic_in_use">Cannot delete topic because it is used by some tours.</string>
+    <string name="error_name_too_long">Topic name must not exceed 50 characters</string>
+
+    <!-- Search & Fields -->
+    <string name="search_placeholder">Search...</string>
+    <string name="id">ID</string>
+    <string name="description">Description</string>
+    <string name="location">Location</string>
+    <string name="price">Price</string>
+    <string name="topic_id">Topic ID</string>
+    <string name="rating">Star Rating</string>
+    <string name="is_favorite">Favorite</string>
+    <string name="image_url">Image URL</string>
+
+    <!-- Display Format -->
+    <string name="location_label">Location: %1$s</string>
+    <string name="price_label">Price: %1$.2f</string>
+    <string name="favorite_label">Favorite</string>
+
+    <!-- Actions -->
+    <string name="add">Add</string>
+    <string name="save">Save</string>
+    <string name="cancel">Cancel</string>
+    <string name="edit">Edit</string>
+    <string name="delete">Delete</string>
+    <string name="select_image">Select Image</string>
+    <string name="back">Back</string>
+    <string name="refresh">Refresh</string>
+
+    <!-- General Errors -->
+    <string name="error_invalid_price">Price must be a valid non-negative number</string>
+    <string name="error_invalid_rating">Rating must be from 0 to 5.</string>
+    <string name="error_processing">Processing, please wait</string>
+    <string name="error_upload_image_failed">Failed to upload image</string>
+    <string name="error_upload_image">Image upload error: %1$s</string>
+    <string name="error_convert_uri">Cannot convert URI to file</string>
+
+    <!-- Status -->
+    <string name="status_completed">Completed</string>
+    <string name="status_pending">Pending</string>
+    <string name="mark_completed">Mark as Completed</string>
+    <string name="mark_pending">Mark as Pending</string>
+    <string name="unknown">Unknown</string>
+</resources>
