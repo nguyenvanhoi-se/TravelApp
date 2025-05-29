@@ -40,16 +40,16 @@ import com.example.traveltour.R
 import com.example.traveltour.data.model.Booking
 import com.example.traveltour.data.model.Tour
 import com.example.traveltour.data.model.User
+import com.example.traveltour.data.repository.BookingRepository
 import com.example.traveltour.data.repository.ChatRepository
-import com.example.traveltour.data.repository.UserRepository
 import com.example.traveltour.data.source.firebase.FirebaseTourSource
 import com.example.traveltour.navigation.Screen
 import com.google.firebase.auth.FirebaseAuth
+import com.google.firebase.firestore.FieldValue
 import com.google.firebase.firestore.FirebaseFirestore
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.tasks.await
 
-// BookingViewModel remains unchanged
 class BookingViewModel : ViewModel() {
     private val _bookedTours = mutableStateOf<List<Pair<Booking, Tour>>>(emptyList())
     val bookedTours: State<List<Pair<Booking, Tour>>> = _bookedTours
@@ -135,7 +135,7 @@ class BookingViewModel : ViewModel() {
 
                     if (tourId != null) {
                         db.collection("users").document(user.uid)
-                            .update("booking", com.google.firebase.firestore.FieldValue.arrayRemove(tourId))
+                            .update("booking", FieldValue.arrayRemove(tourId))
                             .await()
                     }
                 }
@@ -163,7 +163,6 @@ fun BookingScreen(
     val snackbarHostState = remember { SnackbarHostState() }
     val currentUser = FirebaseAuth.getInstance().currentUser
 
-    // Lấy thông tin người dùng
     var user by remember { mutableStateOf<User?>(null) }
     var isUserLoading by remember { mutableStateOf(true) }
     val db = FirebaseFirestore.getInstance()
@@ -339,6 +338,8 @@ fun BookingTourItem(
 ) {
     var showDialog by remember { mutableStateOf(false) }
     val coroutineScope = rememberCoroutineScope()
+    val chatRepository = ChatRepository()
+    val bookingRepository = BookingRepository()
 
     if (showDialog) {
         AlertDialog(
@@ -433,29 +434,24 @@ fun BookingTourItem(
             )
             Spacer(modifier = Modifier.width(8.dp))
 
-            // Contact Admin Icon
             IconButton(onClick = {
                 coroutineScope.launch {
                     val currentUser = FirebaseAuth.getInstance().currentUser
                     if (currentUser != null) {
-                        try {
-                            val adminId = UserRepository().findAdminId()
-                            if (adminId != null) {
-                                val chatId = ChatRepository().startChatWithAdmin(currentUser.uid, adminId, tour.id)
-                                if (chatId != null) {
-                                    navController.navigate("chat_screen/$chatId")
-                                } else {
-                                    snackbarHostState.showSnackbar("Không thể bắt đầu trò chuyện")
-                                }
-                            } else {
-                                snackbarHostState.showSnackbar("Không tìm thấy admin")
+                        val chatId = booking.chatId ?: booking.id // Use bookingId as chatId
+                        if (booking.chatId == null) {
+                            // Create new chat if none exists
+                            val newChatId = chatRepository.createChatForUserAndAdmin(
+                                userId = currentUser.uid,
+                                bookingId = booking.id
+                            )
+                            if (newChatId != null) {
+                                bookingRepository.updateBookingChatId(booking.id, newChatId)
                             }
-                        } catch (e: Exception) {
-                            snackbarHostState.showSnackbar("Lỗi khi bắt đầu trò chuyện: ${e.message}")
-                            Log.e("BookingTourItem", "Lỗi khi bắt đầu trò chuyện: ${e.message}", e)
                         }
+                        navController.navigate("chat_screen/$chatId")
                     } else {
-                        snackbarHostState.showSnackbar("Vui lòng đăng nhập để trò chuyện với admin")
+                        snackbarHostState.showSnackbar("Vui lòng đăng nhập để trò chuyện")
                     }
                 }
             }) {
@@ -465,10 +461,8 @@ fun BookingTourItem(
                     tint = MaterialTheme.colorScheme.primary
                 )
             }
-
             Spacer(modifier = Modifier.width(8.dp))
 
-            // Delete Icon
             IconButton(onClick = { showDialog = true }) {
                 Icon(
                     imageVector = Icons.Default.Delete,

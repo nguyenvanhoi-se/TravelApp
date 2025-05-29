@@ -8,6 +8,5 @@ data class User(
     val role: String = "user",
     val avatarUrl: String = "",
     val favorite: List<String> = emptyList(),
-    val booking: List<String> = emptyList(),
-    val chatIds: List<String> = emptyList()
+    val booking: List<String> = emptyList()
 )

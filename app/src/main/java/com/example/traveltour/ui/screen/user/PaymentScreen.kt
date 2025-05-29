@@ -78,10 +78,8 @@ class PaymentViewModel : ViewModel() {
         viewModelScope.launch {
             _isLoading.value = true
             try {
-                // Gán ID ngẫu nhiên cho booking
                 val bookingWithId = booking.copy(id = UUID.randomUUID().toString())
 
-                // Lưu vào Firestore với ID tài liệu khớp với booking.id
                 db.collection("bookings").document(bookingWithId.id).set(bookingWithId).await()
 
                 val userId = FirebaseAuth.getInstance().currentUser?.uid
@@ -125,7 +123,6 @@ fun PaymentScreen(
     val dateFormat = remember { SimpleDateFormat("dd/MM/yyyy", Locale.getDefault()) }
     val bookingDate = dateFormat.format(Date(System.currentTimeMillis()))
 
-    // Hiệu ứng chuyển đổi
     val alpha by animateFloatAsState(
         targetValue = if (isLoading || tour == null) 0f else 1f,
         animationSpec = tween(durationMillis = 300)

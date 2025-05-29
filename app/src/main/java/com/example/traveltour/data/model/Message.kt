@@ -1,5 +1,7 @@
 package com.example.traveltour.data.model
 
+import com.google.firebase.database.PropertyName
+
 data class Message(
     val id: String = "",
     val chatId: String = "",
@@ -7,5 +9,5 @@ data class Message(
     val senderName: String = "",
     val content: String = "",
     val timestamp: Long = 0L,
-    val isRead: Boolean = false
+    @PropertyName("read") val isRead: Boolean = false
 )

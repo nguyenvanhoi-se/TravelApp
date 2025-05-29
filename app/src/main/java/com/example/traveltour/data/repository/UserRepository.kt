@@ -51,8 +51,4 @@ class UserRepository(private val source: FirebaseUserSource = FirebaseUserSource
     suspend fun getChatIds(userId: String): List<String> {
         return source.getChatIds(userId)
     }
-
-    suspend fun findAdminId(): String? {
-        return source.findAdminId()
-    }
 }

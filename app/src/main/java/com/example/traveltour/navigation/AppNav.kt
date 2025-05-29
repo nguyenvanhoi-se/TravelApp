@@ -30,6 +30,9 @@ sealed class Screen(val route: String) {
     object BannerManager : Screen("admin/banner_manager")
     object Admin : Screen("admin/TrangChu")
     object Dashboard : Screen("dashboard")
+    object ChatScreen : Screen("chat_screen/{chatId}") {
+        fun createRoute(chatId: String) = "chat_screen/$chatId"
+    }
 }
 
 @Composable
@@ -48,7 +51,6 @@ fun AppNav(navController: NavHostController) {
         composable(Screen.ForgotPasswordScreen.route){
             ForgotPasswordScreen(navController)
         }
-
         composable(Screen.TourDetail.route) { backStackEntry ->
             val tourId = backStackEntry.arguments?.getString("tourId") ?: ""
             TourDetailScreen(navController, tourId)
@@ -56,11 +58,9 @@ fun AppNav(navController: NavHostController) {
         composable(Screen.Favorite.route) {
             FavoriteScreen(navController)
         }
-
         composable(Screen.Booking.route) {
             BookingScreen(navController)
         }
-
         composable("payment_screen/{tourId}/{userName}/{userEmail}/{userPhone}") { backStackEntry ->
             val tourId = backStackEntry.arguments?.getString("tourId") ?: ""
             val userName = backStackEntry.arguments?.getString("userName") ?: ""
@@ -68,11 +68,9 @@ fun AppNav(navController: NavHostController) {
             val userPhone = backStackEntry.arguments?.getString("userPhone") ?: ""
             PaymentScreen(navController, tourId, userName, userEmail, userPhone)
         }
-
         composable(Screen.AccountDetail.route) {
             AccountDetailScreen(navController)
         }
-
         composable(Screen.UserManager.route) {
             UserManagerScreen(navController)
         }
@@ -91,7 +89,10 @@ fun AppNav(navController: NavHostController) {
         composable(Screen.Admin.route) {
             HomeAdminScreen(navController)
         }
-
+        composable(Screen.ChatScreen.route) { backStackEntry ->
+            val chatId = backStackEntry.arguments?.getString("chatId") ?: ""
+            ChatScreen(navController, chatId)
+        }
         composable(Screen.Dashboard.route) {
             DashboardScreen(navController)
         }

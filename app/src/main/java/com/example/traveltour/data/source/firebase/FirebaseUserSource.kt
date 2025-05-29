@@ -155,19 +155,4 @@ class FirebaseUserSource {
             emptyList()
         }
     }
-
-    suspend fun findAdminId(): String? {
-        return try {
-            val admins = db.collection("users")
-                .whereEqualTo("role", "admin")
-                .get()
-                .await()
-                .toObjects(User::class.java)
-            Log.d("FirebaseUserSource", "Found ${admins.size} admins with role 'admin'")
-            admins.firstOrNull()?.id
-        } catch (e: Exception) {
-            Log.e("FirebaseUserSource", "Error finding admin: ${e.message}", e)
-            null
-        }
-    }
 }

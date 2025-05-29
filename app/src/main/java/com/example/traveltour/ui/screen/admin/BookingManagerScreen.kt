@@ -34,6 +34,8 @@ import com.example.traveltour.data.model.Booking
 import com.example.traveltour.data.model.Tour
 import com.example.traveltour.data.model.User
 import com.example.traveltour.data.repository.BookingRepository
+import com.example.traveltour.data.repository.ChatRepository
+import com.google.firebase.auth.FirebaseAuth
 import kotlinx.coroutines.launch
 import java.text.SimpleDateFormat
 import java.util.*
@@ -76,6 +78,8 @@ fun BookingManagerScreen(navController: NavHostController) {
     val bookingViewModel: BookingViewModel = viewModel()
     val userViewModel: UserViewModel = viewModel()
     val tourViewModel: TourViewModel = viewModel()
+    val chatRepository = ChatRepository()
+    val bookingRepository = BookingRepository()
     val context = LocalContext.current
     val snackbarHostState = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
@@ -89,7 +93,6 @@ fun BookingManagerScreen(navController: NavHostController) {
     LaunchedEffect(Unit) {
         bookingViewModel.loadAllBookings(context.getString(R.string.error_load_bookings))
         tourViewModel.refresh(context.getString(R.string.error_load_tours))
-        Log.d("BookingManagerScreen", "Tours: ${tourViewModel.tours}")
     }
 
     LaunchedEffect(error) {
@@ -226,10 +229,7 @@ fun BookingManagerScreen(navController: NavHostController) {
                         }
                         val animatedAlpha by animateFloatAsState(
                             targetValue = 1f,
-                            animationSpec = tween(
-                                durationMillis = 300,
-                                delayMillis = index * 50
-                            )
+                            animationSpec = tween(durationMillis = 300, delayMillis = index * 50)
                         )
                         BookingItem(
                             booking = booking,
@@ -243,6 +243,23 @@ fun BookingManagerScreen(navController: NavHostController) {
                                         newStatus,
                                         context.getString(R.string.error_update_booking_status)
                                     )
+                                }
+                            },
+                            onChatClick = { booking ->
+                                scope.launch {
+                                    val adminId = FirebaseAuth.getInstance().currentUser?.uid
+                                    if (adminId != null) {
+                                        val chatId = booking.chatId ?: booking.id
+                                        if (booking.chatId == null) {
+                                            val newChatId = chatRepository.createChatForBooking(booking)
+                                            if (newChatId != null) {
+                                                bookingRepository.updateBookingChatId(booking.id, newChatId)
+                                            }
+                                        }
+                                        navController.navigate("chat_screen/$chatId")
+                                    } else {
+                                        snackbarHostState.showSnackbar("Admin chưa đăng nhập")
+                                    }
                                 }
                             },
                             modifier = Modifier.graphicsLayer { alpha = animatedAlpha }
@@ -261,6 +278,7 @@ fun BookingItem(
     tour: Tour?,
     bookingDate: String,
     onStatusUpdate: (String) -> Unit,
+    onChatClick: (Booking) -> Unit,
     modifier: Modifier = Modifier
 ) {
     Card(
@@ -276,9 +294,7 @@ fun BookingItem(
                     )
                 )
             ),
-        colors = CardDefaults.cardColors(
-            containerColor = Color.Transparent
-        )
+        colors = CardDefaults.cardColors(containerColor = Color.Transparent)
     ) {
         Column(
             modifier = Modifier
@@ -286,7 +302,6 @@ fun BookingItem(
                 .padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            // User Information
             Column(
                 modifier = Modifier.fillMaxWidth(),
                 verticalArrangement = Arrangement.spacedBy(4.dp)
@@ -325,7 +340,6 @@ fun BookingItem(
                 }
             }
 
-            // Tour Information
             Column(
                 modifier = Modifier.fillMaxWidth(),
                 verticalArrangement = Arrangement.spacedBy(4.dp)
@@ -342,7 +356,6 @@ fun BookingItem(
                 )
             }
 
-            // Booking Details
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
@@ -374,11 +387,19 @@ fun BookingItem(
                 )
             }
 
-            // Status Update Button
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.End
+                horizontalArrangement = Arrangement.End,
+                verticalAlignment = Alignment.CenterVertically
             ) {
+                IconButton(onClick = { onChatClick(booking) }) {
+                    Icon(
+                        imageVector = Icons.Default.Message,
+                        contentDescription = "Trò chuyện với người dùng",
+                        tint = Color.White
+                    )
+                }
+                Spacer(Modifier.width(8.dp))
                 if (booking.status != "completed") {
                     Button(
                         onClick = { onStatusUpdate("completed") },
