@@ -438,9 +438,8 @@ fun BookingTourItem(
                 coroutineScope.launch {
                     val currentUser = FirebaseAuth.getInstance().currentUser
                     if (currentUser != null) {
-                        val chatId = booking.chatId ?: booking.id // Use bookingId as chatId
+                        val chatId = booking.chatId ?: booking.id
                         if (booking.chatId == null) {
-                            // Create new chat if none exists
                             val newChatId = chatRepository.createChatForUserAndAdmin(
                                 userId = currentUser.uid,
                                 bookingId = booking.id

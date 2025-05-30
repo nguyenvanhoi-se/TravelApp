@@ -64,13 +64,13 @@ class ChatViewModel(
                 val currentUserId = FirebaseAuth.getInstance().currentUser?.uid
                 if (currentUserId == null) {
                     errorMessage = "Vui lòng đăng nhập"
-                    Log.w("ChatViewModel", "No authenticated user")
+                    Log.w("ChatViewModel", "Không có người dùng xác thực")
                     return@launch
                 }
 
                 chat = chatRepository.getChatById(chatId)
                 if (chat == null) {
-                    Log.w("ChatViewModel", "Chat $chatId not found, creating new chat")
+                    Log.w("ChatViewModel", "Không tìm thấy chat $chatId, đang tạo chat mới")
                     val adminId = "wqizB19H39N2CQCcrMfPVW2S91r1"
                     val newChat = Chat(
                         id = chatId,
@@ -87,19 +87,14 @@ class ChatViewModel(
                     chat = newChat
                 }
 
-                // Determine other participant's name
-                val otherId = if (currentUserId == chat?.userId || chat?.userId!!.isEmpty()) chat?.adminId else chat?.userId
-                otherParticipantName = if (otherId == "wqizB19H39N2CQCcrMfPVW2S91r1") {
-                    "Admin"
-                } else {
-                    userRepository.getUserById(otherId ?: "")?.name ?: "Không xác định"
-                }
-                Log.d("ChatViewModel", "Other participant: $otherParticipantName ($otherId)")
-
+                val adminId = "wqizB19H39N2CQCcrMfPVW2S91r1"
+                val otherId = if (currentUserId == chat?.userId || chat?.userId.isNullOrEmpty()) chat?.adminId else chat?.userId
+                otherParticipantName = if (otherId == adminId) "Admin" else userRepository.getUserById(otherId ?: "")?.name ?: "User"
+                Log.d("ChatViewModel", "Người tham gia khác: $otherParticipantName ($otherId)")
                 listenForMessages(chatId)
             } catch (e: Exception) {
                 errorMessage = "Lỗi khi tải chat: ${e.message}"
-                Log.e("ChatViewModel", "Error loading chat $chatId: ${e.message}", e)
+                Log.e("ChatViewModel", "Lỗi tải chat $chatId: ${e.message}", e)
             }
         }
     }
@@ -251,7 +246,7 @@ fun ChatScreen(
                         message = message,
                         isCurrentUser = message.senderId == currentUser?.uid
                     )
-                    LaunchedEffect(message.id) { // 📝 Chỉ cần LaunchedEffect(message.id)
+                    LaunchedEffect(message.id) {
                         if (!message.isRead && message.senderId != currentUser?.uid && chatId != null) {
                             viewModel.markMessageAsRead(message.id, chatId)
                         }
@@ -263,10 +258,15 @@ fun ChatScreen(
                 onMessageTextChange = viewModel::updateMessageText,
                 onSendClick = {
                     if (chatId != null && currentUser != null) {
+                        val senderName = if (currentUser.uid == "wqizB19H39N2CQCcrMfPVW2S91r1") {
+                            "Admin"
+                        } else {
+                            currentUser.displayName ?: "User"
+                        }
                         viewModel.sendMessage(
                             chatId = chatId,
                             senderId = currentUser.uid,
-                            senderName = currentUser.displayName ?: "User"
+                            senderName = senderName
                         )
                     }
                 }
