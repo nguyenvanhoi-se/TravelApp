@@ -99,6 +99,10 @@
     <string name="select_image">Select Image</string>
     <string name="back">Back</string>
     <string name="refresh">Refresh</string>
+    <string name="confirm_delete_title">Confirm delete</string>
+    <string name="confirm_delete_message">Are you sure you want to delete?</string>
+    <string name="yes">Yes</string>
+    <string name="no">No</string>
 
     <!-- General Errors -->
     <string name="error_invalid_price">Price must be a valid non-negative number</string>

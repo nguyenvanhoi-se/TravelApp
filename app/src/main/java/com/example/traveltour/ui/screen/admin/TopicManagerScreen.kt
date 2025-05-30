@@ -119,6 +119,8 @@ fun TopicManagerScreen(navController: NavHostController, viewModel: TopicViewMod
     var currentEdit by remember { mutableStateOf<Topic?>(null) }
     var formName by remember { mutableStateOf("") }
     var submitting by remember { mutableStateOf(false) }
+    var showDeleteConfirm by remember { mutableStateOf(false) } // Thêm trạng thái xác nhận
+    var topicToDelete by remember { mutableStateOf<Topic?>(null) } // Thêm chủ đề cần xóa
 
     // Hiển thị lỗi trong Snackbar
     LaunchedEffect(error) {
@@ -293,9 +295,8 @@ fun TopicManagerScreen(navController: NavHostController, viewModel: TopicViewMod
                                         showEditDialog = true
                                     },
                                     onDelete = {
-                                        deletingId = topic.id
-                                        viewModel.deleteTopic(topic.id, context.getString(R.string.error_delete_topic))
-                                        deletingId = null
+                                        topicToDelete = topic
+                                        showDeleteConfirm = true
                                     },
                                     modifier = Modifier.graphicsLayer { alpha = animatedAlpha }
                                 )
@@ -372,6 +373,31 @@ fun TopicManagerScreen(navController: NavHostController, viewModel: TopicViewMod
                 },
                 onDismiss = { if (!submitting) showEditDialog = false },
                 context = context
+            )
+        }
+
+        // Hộp thoại xác nhận xóa
+        if (showDeleteConfirm && topicToDelete != null) {
+            AlertDialog(
+                onDismissRequest = { showDeleteConfirm = false },
+                title = { Text(stringResource(R.string.confirm_delete_title)) },
+                text = { Text(stringResource(R.string.confirm_delete_message)) },
+                confirmButton = {
+                    TextButton(onClick = {
+                        showDeleteConfirm = false
+                        deletingId = topicToDelete!!.id
+                        viewModel.deleteTopic(topicToDelete!!.id, context.getString(R.string.error_delete_topic))
+                        deletingId = null
+                        topicToDelete = null
+                    }) {
+                        Text(stringResource(R.string.yes))
+                    }
+                },
+                dismissButton = {
+                    TextButton(onClick = { showDeleteConfirm = false }) {
+                        Text(stringResource(R.string.no))
+                    }
+                }
             )
         }
     }

@@ -114,8 +114,10 @@ fun UserManagerScreen(navController: NavHostController, viewModel: UserViewModel
     var formPhone by remember { mutableStateOf(TextFieldValue("")) }
     var formEmail by remember { mutableStateOf(TextFieldValue("")) }
     var submitting by remember { mutableStateOf(false) }
+    // New state for delete confirmation
+    var showDeleteConfirm by remember { mutableStateOf(false) }
+    var userToDelete by remember { mutableStateOf<User?>(null) }
 
-    // Hiển thị lỗi trong Snackbar
     LaunchedEffect(error) {
         if (error != null) {
             coroutineScope.launch {
@@ -226,19 +228,18 @@ fun UserManagerScreen(navController: NavHostController, viewModel: UserViewModel
                     SearchBar(
                         query = searchQuery,
                         onQueryChange = { searchQuery = it },
-                        onSearch = { /* Không cần xử lý vì đã lọc trực tiếp */ },
+                        onSearch = { /* No action needed as filtering is direct */ },
                         active = false,
-                        onActiveChange = { /* Không mở rộng SearchBar */ },
+                        onActiveChange = { /* No expansion for SearchBar */ },
                         placeholder = { Text("Search by name or ID") },
                         leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) },
                         modifier = Modifier
                             .fillMaxWidth()
                             .clip(RoundedCornerShape(12.dp))
                     ) {
-                        // Không cần nội dung mở rộng
+                        // No expanded content needed
                     }
 
-                    // Danh sách người dùng
                     val filtered = users.filter {
                         it.id.contains(searchQuery, ignoreCase = true) ||
                                 it.name.contains(searchQuery, ignoreCase = true)
@@ -275,7 +276,10 @@ fun UserManagerScreen(navController: NavHostController, viewModel: UserViewModel
                                         formEmail = TextFieldValue(user.email)
                                         showEditDialog = true
                                     },
-                                    onDelete = { viewModel.deleteUser(user.id) },
+                                    onDelete = {
+                                        userToDelete = user
+                                        showDeleteConfirm = true
+                                    },
                                     onToggleRole = {
                                         viewModel.updateUserRole(user.id, user.role != "admin")
                                     },
@@ -286,82 +290,105 @@ fun UserManagerScreen(navController: NavHostController, viewModel: UserViewModel
                     }
                 }
             }
-        }
 
-        if (showEditDialog && editingUser != null) {
-            val user = editingUser!!
-            AlertDialog(
-                onDismissRequest = {
-                    if (!submitting) showEditDialog = false
-                    else coroutineScope.launch {
-                        snackbarHostState.showSnackbar("Processing, please wait...")
-                    }
-                },
-                confirmButton = {
-                    TextButton(
-                        onClick = {
-                            if (formName.text.isBlank() || formPhone.text.isBlank() || formEmail.text.isBlank()) {
-                                coroutineScope.launch {
-                                    snackbarHostState.showSnackbar("Please fill in all information")
+            if (showEditDialog && editingUser != null) {
+                val user = editingUser!!
+                AlertDialog(
+                    onDismissRequest = {
+                        if (!submitting) showEditDialog = false
+                        else coroutineScope.launch {
+                            snackbarHostState.showSnackbar("Processing, please wait...")
+                        }
+                    },
+                    confirmButton = {
+                        TextButton(
+                            onClick = {
+                                if (formName.text.isBlank() || formPhone.text.isBlank() || formEmail.text.isBlank()) {
+                                    coroutineScope.launch {
+                                        snackbarHostState.showSnackbar("Please fill in all information")
+                                    }
+                                    return@TextButton
                                 }
-                                return@TextButton
-                            }
 
-                            submitting = true
-                            viewModel.updateUser(
-                                user.copy(
-                                    name = formName.text,
-                                    phone = formPhone.text,
-                                    email = formEmail.text
+                                submitting = true
+                                viewModel.updateUser(
+                                    user.copy(
+                                        name = formName.text,
+                                        phone = formPhone.text,
+                                        email = formEmail.text
+                                    )
                                 )
+                                submitting = false
+                                showEditDialog = false
+                            },
+                            enabled = !submitting
+                        ) {
+                            if (submitting) {
+                                CircularProgressIndicator(Modifier.size(20.dp))
+                            } else {
+                                Text("Save")
+                            }
+                        }
+                    },
+                    dismissButton = {
+                        TextButton(onClick = { if (!submitting) showEditDialog = false }) {
+                            Text("Cancel")
+                        }
+                    },
+                    title = { Text("Edit user", style = MaterialTheme.typography.titleMedium) },
+                    text = {
+                        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                            OutlinedTextField(
+                                value = formName,
+                                onValueChange = { formName = it },
+                                label = { Text("Name") },
+                                modifier = Modifier.fillMaxWidth(),
+                                leadingIcon = { Icon(Icons.Default.Person, contentDescription = null) }
                             )
-                            submitting = false
-                            showEditDialog = false
-                        },
-                        enabled = !submitting
-                    ) {
-                        if (submitting) {
-                            CircularProgressIndicator(Modifier.size(20.dp))
-                        } else {
-                            Text("Save")
+                            OutlinedTextField(
+                                value = formPhone,
+                                onValueChange = { formPhone = it },
+                                label = { Text("Phone") },
+                                modifier = Modifier.fillMaxWidth(),
+                                leadingIcon = { Icon(Icons.Default.Phone, contentDescription = null) }
+                            )
+                            OutlinedTextField(
+                                value = formEmail,
+                                onValueChange = { formEmail = it },
+                                label = { Text("Email") },
+                                modifier = Modifier.fillMaxWidth(),
+                                leadingIcon = { Icon(Icons.Default.Email, contentDescription = null) }
+                            )
+                        }
+                    },
+                    modifier = Modifier
+                        .clip(RoundedCornerShape(16.dp))
+                        .background(MaterialTheme.colorScheme.surface)
+                )
+            }
+
+            // Delete confirmation dialog
+            if (showDeleteConfirm && userToDelete != null) {
+                AlertDialog(
+                    onDismissRequest = { showDeleteConfirm = false },
+                    title = { Text("Confirm Delete") },
+                    text = { Text("Are you sure you want to delete this user?") },
+                    confirmButton = {
+                        TextButton(onClick = {
+                            showDeleteConfirm = false
+                            viewModel.deleteUser(userToDelete!!.id)
+                            userToDelete = null
+                        }) {
+                            Text("Yes")
+                        }
+                    },
+                    dismissButton = {
+                        TextButton(onClick = { showDeleteConfirm = false }) {
+                            Text("No")
                         }
                     }
-                },
-                dismissButton = {
-                    TextButton(onClick = { if (!submitting) showEditDialog = false }) {
-                        Text("Cancel")
-                    }
-                },
-                title = { Text("Edit user", style = MaterialTheme.typography.titleMedium) },
-                text = {
-                    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                        OutlinedTextField(
-                            value = formName,
-                            onValueChange = { formName = it },
-                            label = { Text("Name") },
-                            modifier = Modifier.fillMaxWidth(),
-                            leadingIcon = { Icon(Icons.Default.Person, contentDescription = null) }
-                        )
-                        OutlinedTextField(
-                            value = formPhone,
-                            onValueChange = { formPhone = it },
-                            label = { Text("Phone") },
-                            modifier = Modifier.fillMaxWidth(),
-                            leadingIcon = { Icon(Icons.Default.Phone, contentDescription = null) }
-                        )
-                        OutlinedTextField(
-                            value = formEmail,
-                            onValueChange = { formEmail = it },
-                            label = { Text("Email") },
-                            modifier = Modifier.fillMaxWidth(),
-                            leadingIcon = { Icon(Icons.Default.Email, contentDescription = null) }
-                        )
-                    }
-                },
-                modifier = Modifier
-                    .clip(RoundedCornerShape(16.dp))
-                    .background(MaterialTheme.colorScheme.surface)
-            )
+                )
+            }
         }
     }
 }

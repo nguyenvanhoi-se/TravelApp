@@ -115,12 +115,10 @@ fun TourManagerScreen(navController: NavHostController, viewModel: TourViewModel
     val topics by remember { derivedStateOf { topicViewModel.topics } }
     val snackbarHostState = remember { SnackbarHostState() }
 
-    // State from ViewModel
     val tours by remember { derivedStateOf { viewModel.tours } }
     val isLoading by remember { derivedStateOf { viewModel.isLoading } }
     val error by remember { derivedStateOf { viewModel.error } }
 
-    // Local state
     var searchQuery by remember { mutableStateOf("") }
     var deletingId by remember { mutableStateOf<String?>(null) }
     var showAddDialog by remember { mutableStateOf(false) }
@@ -134,6 +132,8 @@ fun TourManagerScreen(navController: NavHostController, viewModel: TourViewModel
     var formTopicName by remember { mutableStateOf("") }
     var formImage by remember { mutableStateOf("") }
     var submitting by remember { mutableStateOf(false) }
+    var showDeleteConfirm by remember { mutableStateOf(false) }
+    var tourToDelete by remember { mutableStateOf<Tour?>(null) }
 
     val imagePickerLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.GetContent(),
@@ -357,9 +357,8 @@ fun TourManagerScreen(navController: NavHostController, viewModel: TourViewModel
                                         showEditDialog = true
                                     },
                                     onDelete = {
-                                        deletingId = tour.id
-                                        viewModel.deleteTour(tour.id, context.getString(R.string.error_delete_tour))
-                                        deletingId = null
+                                        tourToDelete = tour
+                                        showDeleteConfirm = true
                                     },
                                     modifier = Modifier.graphicsLayer { alpha = animatedAlpha }
                                 )
@@ -370,7 +369,6 @@ fun TourManagerScreen(navController: NavHostController, viewModel: TourViewModel
             }
         }
 
-        // Dialog thêm tour
         if (showAddDialog) {
             TourDialog(
                 title = stringResource(R.string.add_tour),
@@ -437,7 +435,6 @@ fun TourManagerScreen(navController: NavHostController, viewModel: TourViewModel
             )
         }
 
-        // Dialog chỉnh sửa tour
         if (showEditDialog && currentEdit != null) {
             TourDialog(
                 title = stringResource(R.string.edit_tour),
@@ -499,6 +496,30 @@ fun TourManagerScreen(navController: NavHostController, viewModel: TourViewModel
                 },
                 onDismiss = { if (!submitting) showEditDialog = false },
                 context = context
+            )
+        }
+
+        if (showDeleteConfirm && tourToDelete != null) {
+            AlertDialog(
+                onDismissRequest = { showDeleteConfirm = false },
+                title = { Text(stringResource(R.string.confirm_delete_title)) },
+                text = { Text(stringResource(R.string.confirm_delete_message)) },
+                confirmButton = {
+                    TextButton(onClick = {
+                        showDeleteConfirm = false
+                        deletingId = tourToDelete!!.id
+                        viewModel.deleteTour(tourToDelete!!.id, context.getString(R.string.error_delete_tour))
+                        deletingId = null
+                        tourToDelete = null
+                    }) {
+                        Text(stringResource(R.string.yes))
+                    }
+                },
+                dismissButton = {
+                    TextButton(onClick = { showDeleteConfirm = false }) {
+                        Text(stringResource(R.string.no))
+                    }
+                }
             )
         }
     }

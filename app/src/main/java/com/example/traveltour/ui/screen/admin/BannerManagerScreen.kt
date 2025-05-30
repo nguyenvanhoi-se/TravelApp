@@ -117,14 +117,14 @@ fun BannerManagerScreen(navController: NavHostController, viewModel: BannerViewM
     val context = LocalContext.current
     val snackbarHostState = remember { SnackbarHostState() }
 
-    // State from ViewModel
     val banners by remember { derivedStateOf { viewModel.banners } }
     val isLoading by remember { derivedStateOf { viewModel.isLoading } }
     val error by remember { derivedStateOf { viewModel.error } }
 
-    // Local state
     var searchQuery by remember { mutableStateOf("") }
     var deletingId by remember { mutableStateOf<String?>(null) }
+    var showDeleteConfirm by remember { mutableStateOf(false) }
+    var bannerToDelete by remember { mutableStateOf<Banner?>(null) }
     var showAddDialog by remember { mutableStateOf(false) }
     var showEditDialog by remember { mutableStateOf(false) }
     var currentEdit by remember { mutableStateOf<Banner?>(null) }
@@ -132,7 +132,6 @@ fun BannerManagerScreen(navController: NavHostController, viewModel: BannerViewM
     var formImage by remember { mutableStateOf("") }
     var submitting by remember { mutableStateOf(false) }
 
-    // Image picker launcher
     val imagePickerLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.GetContent(),
         onResult = { uri: Uri? ->
@@ -350,9 +349,8 @@ fun BannerManagerScreen(navController: NavHostController, viewModel: BannerViewM
                                         showEditDialog = true
                                     },
                                     onDelete = {
-                                        deletingId = banner.id
-                                        viewModel.deleteBanner(banner.id, context.getString(R.string.error_delete_banner))
-                                        deletingId = null
+                                        bannerToDelete = banner
+                                        showDeleteConfirm = true
                                     },
                                     modifier = Modifier.graphicsLayer { alpha = animatedAlpha }
                                 )
@@ -364,7 +362,6 @@ fun BannerManagerScreen(navController: NavHostController, viewModel: BannerViewM
         }
     }
 
-    // Dialog thêm banner
     if (showAddDialog) {
         BannerDialog(
             title = stringResource(R.string.add_banner),
@@ -403,7 +400,6 @@ fun BannerManagerScreen(navController: NavHostController, viewModel: BannerViewM
         )
     }
 
-    // Dialog chỉnh sửa banner
     if (showEditDialog && currentEdit != null) {
         BannerDialog(
             title = stringResource(R.string.edit_banner),
@@ -438,6 +434,31 @@ fun BannerManagerScreen(navController: NavHostController, viewModel: BannerViewM
             },
             onDismiss = { if (!submitting) showEditDialog = false },
             context = context
+        )
+    }
+
+    // Thêm hộp thoại xác nhận xóa
+    if (showDeleteConfirm && bannerToDelete != null) {
+        AlertDialog(
+            onDismissRequest = { showDeleteConfirm = false },
+            title = { Text(stringResource(R.string.confirm_delete_title)) },
+            text = { Text(stringResource(R.string.confirm_delete_message)) },
+            confirmButton = {
+                TextButton(onClick = {
+                    showDeleteConfirm = false
+                    deletingId = bannerToDelete!!.id
+                    viewModel.deleteBanner(bannerToDelete!!.id, context.getString(R.string.error_delete_banner))
+                    deletingId = null
+                    bannerToDelete = null
+                }) {
+                    Text(stringResource(R.string.yes))
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { showDeleteConfirm = false }) {
+                    Text(stringResource(R.string.no))
+                }
+            }
         )
     }
 }
@@ -508,7 +529,10 @@ private fun BannerCard(
                         tint = Color.White
                     )
                 }
-                IconButton(onClick = onDelete, enabled = !isDeleting) {
+                IconButton(
+                    onClick = onDelete,
+                    enabled = !isDeleting
+                ) {
                     if (isDeleting) {
                         CircularProgressIndicator(
                             modifier = Modifier.size(24.dp),
