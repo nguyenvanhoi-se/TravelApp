@@ -119,6 +119,8 @@ fun PaymentScreen(
     val errorMessage by viewModel.errorMessage.collectAsState()
     val snackbarHostState = remember { SnackbarHostState() }
     val coroutineScope = rememberCoroutineScope()
+    // Thêm trạng thái để kiểm soát dialog
+    var showSuccessDialog by remember { mutableStateOf(false) }
 
     val dateFormat = remember { SimpleDateFormat("dd/MM/yyyy", Locale.getDefault()) }
     val bookingDate = dateFormat.format(Date(System.currentTimeMillis()))
@@ -327,8 +329,8 @@ fun PaymentScreen(
                                         )
                                     )
                                     if (viewModel.errorMessage.value == null) {
-                                        snackbarHostState.showSnackbar("Đặt tour thành công!")
-                                        navController.popBackStack()
+                                        // Hiển thị dialog thành công thay vì snackbar
+                                        showSuccessDialog = true
                                     } else {
                                         snackbarHostState.showSnackbar("Lỗi đặt tour: ${viewModel.errorMessage.value}")
                                     }
@@ -344,6 +346,44 @@ fun PaymentScreen(
                         }
                     }
                 }
+            }
+
+            if (showSuccessDialog) {
+                AlertDialog(
+                    onDismissRequest = { /* Không cho phép đóng dialog bằng cách nhấn ra ngoài */ },
+                    title = {
+                        Text(
+                            text = "Đặt tour thành công",
+                            style = MaterialTheme.typography.titleLarge,
+                            color = MaterialTheme.colorScheme.primary
+                        )
+                    },
+                    text = {
+                        Text(
+                            text = "Cảm ơn bạn đã đặt tour! Chúng tôi sẽ liên hệ sớm để xác nhận chi tiết.",
+                            style = MaterialTheme.typography.bodyMedium
+                        )
+                    },
+                    confirmButton = {
+                        Button(
+                            onClick = {
+                                showSuccessDialog = false
+                                // Điều hướng về TourDetailScreen với tourId
+                                navController.navigate("tourDetail/$tourId") {
+                                    popUpTo(navController.graph.startDestinationId) {
+                                        inclusive = false
+                                    }
+                                    launchSingleTop = true
+                                }
+                            },
+                            colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary)
+                        ) {
+                            Text("OK")
+                        }
+                    },
+                    containerColor = MaterialTheme.colorScheme.surface,
+                    shape = MaterialTheme.shapes.medium
+                )
             }
         }
     }
